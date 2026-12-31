@@ -1,0 +1,22 @@
+services:
+  youthhelper:
+    build: .
+    container_name: youthhelper
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOST=0.0.0.0
+      - DATA_DIR=/app/data
+      # 强烈建议公网或反代部署时启用管理口令（仅保护管理后台，不影响外发的移动端收集/核对卡链接）
+      # - YOUTHHELPER_API_TOKEN=change-this-to-a-strong-secret
+      # 可选：外发微信链接与二维码的基础域名（留空则自动取当前浏览器访问地址）
+      # - YOUTHHELPER_PUBLIC_URL=https://youth.example.com
+      # 可选：自动备份保留份数（默认 30）
+      # - YOUTHHELPER_BACKUP_KEEP=30
+      # 可选：设为 1 时首次启动以空白库初始化（默认载入两支部 65 人初始数据）
+      # - YOUTHHELPER_INIT_EMPTY=0
+    volumes:
+      - ./data:/app/data

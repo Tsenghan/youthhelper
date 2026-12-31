@@ -1,0 +1,22 @@
+# 群晖 NAS（DSM 7.2+ Container Manager → 项目）部署配置
+# 数据将直接保存在与本 compose 文件同级的 ./data 目录中
+
+services:
+  youthhelper:
+    build: .
+    container_name: youthhelper
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOST=0.0.0.0
+      - DATA_DIR=/app/data
+      # 群晖开启公网 / 反向代理访问时强烈建议配置管理口令
+      # - YOUTHHELPER_API_TOKEN=change-this-to-a-strong-secret
+      # 若通过 HTTPS 反向代理对外分发手机核对卡，请填写对外访问域名
+      # - YOUTHHELPER_PUBLIC_URL=https://youth.example.com
+      - YOUTHHELPER_BACKUP_KEEP=30
+    volumes:
+      - ./data:/app/data
