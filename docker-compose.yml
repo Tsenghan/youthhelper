@@ -1,6 +1,8 @@
 services:
   youthhelper:
-    build: .
+    image: tsenghan/youthhelper:latest
+    # 如需本地源码构建，取消下面注释并注释掉 image
+    # build: .
     container_name: youthhelper
     restart: unless-stopped
     ports:
