@@ -12,6 +12,7 @@ import {
 import { useRoster } from '../context/RosterContext';
 import { YouthMember } from '../types/roster';
 import { api } from '../lib/api';
+import { copyToClipboard } from '../lib/clipboard';
 import { getLeagueStatusMeta } from '../lib/youthRules';
 import { buildWechatVerifyText, downloadVerificationCardPng } from '../lib/cardImageExport';
 import { GenderMark } from './GenderMark';
@@ -68,8 +69,11 @@ export const MemberDetailDrawer: React.FC<MemberDetailDrawerProps> = ({
       const tok = res.tokens[0];
       if (tok) {
         const url = `${publicBaseUrl}/v/${tok.token}`;
-        await navigator.clipboard.writeText(url);
-        notify('已生成并复制纯链接', 'success');
+        const copied = await copyToClipboard(url);
+        notify(
+          copied ? '已生成并复制纯链接' : '已生成核对卡，请手动复制链接',
+          'success'
+        );
       }
     } catch (err) {
       notify(err instanceof Error ? err.message : '生成核对卡失败', 'error');
@@ -82,8 +86,12 @@ export const MemberDetailDrawer: React.FC<MemberDetailDrawerProps> = ({
     if (!status) return;
     const url = activeCardToken ? `${publicBaseUrl}/v/${activeCardToken.token}` : undefined;
     const msg = buildWechatVerifyText(member, branchName, status, url);
-    await navigator.clipboard.writeText(msg);
-    notify(url ? '已复制带链接的微信核对通知' : '已复制纯文本微信核对信息', 'success');
+    const copied = await copyToClipboard(msg);
+    if (copied) {
+      notify(url ? '已复制带链接的微信核对通知' : '已复制纯文本微信核对信息', 'success');
+    } else {
+      notify('当前浏览器限制自动复制，请手动选择复制', 'error');
+    }
   };
 
   const handleMarkVerified = async () => {

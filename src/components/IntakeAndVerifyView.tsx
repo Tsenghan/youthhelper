@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useRoster } from '../context/RosterContext';
 import { api } from '../lib/api';
+import { copyToClipboard } from '../lib/clipboard';
 import { computeSubmissionDiff } from '../lib/youthRules';
 import { buildWechatVerifyText, downloadVerificationCardPng } from '../lib/cardImageExport';
 import { GenderMark } from './GenderMark';
@@ -107,8 +108,12 @@ export const IntakeAndVerifyView: React.FC = () => {
   };
 
   const handleCopy = async (text: string, msg = '已复制') => {
-    await navigator.clipboard.writeText(text);
-    notify(msg, 'success');
+    const ok = await copyToClipboard(text);
+    if (ok) {
+      notify(msg, 'success');
+    } else {
+      notify('当前浏览器限制自动复制，请手动选择复制', 'error');
+    }
   };
 
   const handleCreateIntake = async (e: React.FormEvent) => {
